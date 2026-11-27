@@ -60,7 +60,8 @@ jobs:
         shell: bash
         run: |
           python -m venv smoke
-          if [ -f smoke/bin/python ]; then PY=smoke/bin/python; else PY=smoke/Scripts/python.exe; fi
+          # Absolute, because the next step changes directory.
+          if [ -f smoke/bin/python ]; then PY="$PWD/smoke/bin/python"; else PY="$PWD/smoke/Scripts/python.exe"; fi
           "$PY" -m pip install --quiet --no-index --find-links dist facet
           # No pipe into `head` here: the runner's bash runs with -o pipefail,
           # and a closed pipe makes pip exit 1 on SIGPIPE.
