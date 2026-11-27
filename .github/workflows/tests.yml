@@ -1,0 +1,80 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    env:
+      # The CLI prints box characters; a Windows console defaults to a legacy
+      # code page and raises UnicodeEncodeError on them.
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Show the interpreter
+        run: python -VV
+
+      - name: Run the test suite
+        run: python run_tests.py
+
+      - name: Run the self-checking demonstrations
+        run: python run_demos.py
+
+      - name: Walk the two examples
+        run: |
+          python examples/walkthrough.py
+          python examples/plant.py
+
+      - name: Solve, write a certificate, and check it with an outside program
+        shell: bash
+        run: |
+          python run.py solve blend --cert cert.json
+          python run.py verify cert.json
+          python examples/foreign_check.py cert.json
+
+      - name: Draw a picture
+        run: python run.py plot mix -o figure.png
+
+      - name: Build a wheel
+        run: python -m pip wheel . --no-deps -w dist
+
+      - name: Install the wheel into a clean virtual environment
+        shell: bash
+        run: |
+          python -m venv smoke
+          if [ -f smoke/bin/python ]; then PY=smoke/bin/python; else PY=smoke/Scripts/python.exe; fi
+          "$PY" -m pip install --quiet --no-index --find-links dist facet
+          # No pipe into `head` here: the runner's bash runs with -o pipefail,
+          # and a closed pipe makes pip exit 1 on SIGPIPE.
+          "$PY" -m pip show facet | grep -E "^(Name|Version):"
+          # Run from somewhere else, so the checkout cannot shadow the install.
+          cd "$RUNNER_TEMP"
+          "$PY" -c "import facet; print(facet.__version__, facet.__file__)"
+          "$PY" -m facet.cli solve mix
+          "$PY" -m facet.cli solve knapsack
+
+      - name: Check that the examples run against the installed wheel too
+        shell: bash
+        run: |
+          if [ -f smoke/bin/python ]; then PY=$PWD/smoke/bin/python; else PY=$PWD/smoke/Scripts/python.exe; fi
+          cd "$RUNNER_TEMP"
+          "$PY" "$GITHUB_WORKSPACE/examples/walkthrough.py"
+          "$PY" "$GITHUB_WORKSPACE/examples/plant.py"

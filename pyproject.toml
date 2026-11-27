@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "facet"
+version = "1.0.0"
+description = "Exact linear and integer programming in pure Python, with certificates an outsider can check"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "遥か" }]
+keywords = [
+    "linear-programming",
+    "integer-programming",
+    "simplex",
+    "branch-and-bound",
+    "optimization",
+    "certificates",
+    "exact-arithmetic",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.scripts]
+facet = "facet.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/18971181532/facet"
+Source = "https://github.com/18971181532/facet"
+Issues = "https://github.com/18971181532/facet/issues"
+
+[tool.setuptools]
+packages = ["facet"]
